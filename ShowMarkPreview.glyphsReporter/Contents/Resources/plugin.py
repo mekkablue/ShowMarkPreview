@@ -127,6 +127,18 @@ class ShowMarkPreview(ReporterPlugin):
 
 
 	@objc.python_method
+	def absolutePosition(self, layer, anchor):
+		"""Position of an anchor in the same coordinates as layer.completeBezierPath()."""
+		# WORKAROUND (Glyphs 4.2): anchorsTraversingComponents() and anchorForName_traverseComponents_()
+		# report the layer's own anchors relative to its *origin anchor, but the outline stays absolute.
+		# The stored position of an own anchor is the absolute one. Anchors found only in components are
+		# already consistent with the outline.
+		for ownAnchor in layer.anchors:
+			if ownAnchor.name == anchor.name:
+				return ownAnchor.position
+		return anchor.position
+
+	@objc.python_method
 	def drawMarksOnLayer(self, layer, lineOfLayers, offset=NSPoint(0, 0)):
 		# draw only in letters:
 		if not lineOfLayers:
@@ -144,7 +156,7 @@ class ShowMarkPreview(ReporterPlugin):
 			return
 
 		for thisAnchor in anchors:
-			anchorDict[thisAnchor.name] = thisAnchor.position
+			anchorDict[thisAnchor.name] = self.absolutePosition(layer, thisAnchor)
 
 		# continue if there are any anchors in the layer:
 		if not anchorDict:
@@ -184,8 +196,9 @@ class ShowMarkPreview(ReporterPlugin):
 
 				# shift and draw bezier path:
 				scale = self.getScale()
-				shiftX = letterAnchor.x - attachingAnchor.x + offset.x / scale
-				shiftY = letterAnchor.y - attachingAnchor.y + offset.y / scale
+				attachingPosition = self.absolutePosition(thisMark, attachingAnchor)
+				shiftX = letterAnchor.x - attachingPosition.x + offset.x / scale
+				shiftY = letterAnchor.y - attachingPosition.y + offset.y / scale
 				displayShift = self.transform(shiftX=shiftX, shiftY=shiftY)
 				displayMark = thisMark.completeBezierPath.copy()
 				displayMark.transformUsingAffineTransform_(displayShift)
@@ -201,8 +214,9 @@ class ShowMarkPreview(ReporterPlugin):
 				for stackingAnchorName in stackingAnchorNames:
 					stackingAnchor = thisMark.anchorForName_traverseComponents_(stackingAnchorName, True)
 					if stackingAnchor:
-						nextAnchorX = stackingAnchor.x + shiftX - offset.x / scale
-						nextAnchorY = stackingAnchor.y + shiftY - offset.y / scale
+						stackingPosition = self.absolutePosition(thisMark, stackingAnchor)
+						nextAnchorX = stackingPosition.x + shiftX - offset.x / scale
+						nextAnchorY = stackingPosition.y + shiftY - offset.y / scale
 						anchorDict[stackingAnchorName] = NSPoint(nextAnchorX, nextAnchorY)
 
 	@objc.python_method
