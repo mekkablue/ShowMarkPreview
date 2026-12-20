@@ -19,6 +19,13 @@ from math import radians, tan
 from Foundation import NSAffineTransform, NSAffineTransformStruct, NSPoint
 from AppKit import NSUserDefaults, NSColor
 
+# anchors that never take part in attaching marks:
+forbiddenNames = (
+	"origin", "*origin",
+	"#exit", "#entry",
+	"rotate", "#rotate",
+)
+
 class ShowMarkPreview(ReporterPlugin):
 	categoriesOnWhichToDrawAccents = ("Letter", "Number", "Punctuation")
 	categoriesForWhichToDrawBaseLetters = ("Mark",)
@@ -97,7 +104,7 @@ class ShowMarkPreview(ReporterPlugin):
 		# find base anchor that matches mark anchor
 		for baseAnchor in baseLetter.anchors:
 			markAnchorName = f"_{baseAnchor.name}"
-			if markAnchorName not in markAnchorNames:
+			if baseAnchor.name in forbiddenNames or markAnchorName not in markAnchorNames:
 				continue
 			basePosition = baseAnchor.position
 			markPosition = layer.anchors[markAnchorName].position
@@ -121,12 +128,6 @@ class ShowMarkPreview(ReporterPlugin):
 
 	@objc.python_method
 	def drawMarksOnLayer(self, layer, lineOfLayers, offset=NSPoint(0, 0)):
-		forbiddenNames = (
-			"origin", "*origin",
-			"#exit", "#entry",
-			"rotate", "#rotate",
-		)
-
 		# draw only in letters:
 		if not lineOfLayers:
 			return
@@ -160,7 +161,7 @@ class ShowMarkPreview(ReporterPlugin):
 
 		for thisMark in marks:
 			attachingAnchorNames = sorted([a for a in thisMark.anchorNamesTraversingComponents() if a.startswith("_")], key=lambda anchorName: len(anchorName))
-			stackingAnchorNames = sorted([a for a in thisMark.anchorNamesTraversingComponents() if not a.startswith("_")], key=lambda anchorName: len(anchorName))
+			stackingAnchorNames = sorted([a for a in thisMark.anchorNamesTraversingComponents() if not a.startswith("_") and a not in forbiddenNames], key=lambda anchorName: len(anchorName))
 
 			# sort names with extension to the front:
 			if self.extension:
