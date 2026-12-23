@@ -75,6 +75,26 @@ class ShowMarkPreview(ReporterPlugin):
 		Glyphs.registerDefault("com.mekkablue.ShowMarkPreview.previewBaseInMarks", False)
 		self.extension = Glyphs.defaults["com.mekkablue.ShowMarkPreview.extension"]
 
+	@objc.python_method
+	def conditionalContextMenus(self):
+		# built on every right click, so the checkmark reflects the current setting
+		return [
+			{
+				'name': Glyphs.localize({
+					'en': "Preview base letters in marks",
+					'de': "Grundbuchstaben in Akzenten anzeigen",
+					'es': "Previsualizar letras base en diacríticos",
+					'fr': "Aperçu des lettres de base dans les accents",
+				}),
+				'action': self.togglePreviewBaseInMarks,
+				'state': int(bool(Glyphs.defaults["com.mekkablue.ShowMarkPreview.previewBaseInMarks"])),
+			},
+		]
+
+	def togglePreviewBaseInMarks(self):
+		pref = "com.mekkablue.ShowMarkPreview.previewBaseInMarks"
+		Glyphs.defaults[pref] = not bool(Glyphs.defaults[pref])
+		Glyphs.redraw()
 
 	@objc.python_method
 	def drawBaseInLayer(self, layer, lineOfLayers):
