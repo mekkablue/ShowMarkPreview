@@ -78,10 +78,16 @@ class ShowMarkPreview(ReporterPlugin):
 	@objc.python_method
 	def conditionalContextMenus(self):
 		# built on every right click, so the checkmark reflects the current setting
+		font = Glyphs.font
+		if not font or not font.selectedLayers:
+			return []
+		glyph = font.selectedLayers[0].parent
+		if not glyph or glyph.category not in self.categoriesForWhichToDrawBaseLetters:
+			return []
 		return [
 			{
 				'name': Glyphs.localize({
-					'en': "Preview base letters in marks",
+					'en': "Preview Base Letters in Marks",
 					'de': "Grundbuchstaben in Akzenten anzeigen",
 					'es': "Previsualizar letras base en diacríticos",
 					'fr': "Aperçu des lettres de base dans les accents",

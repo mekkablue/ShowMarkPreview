@@ -19,7 +19,7 @@ Please install the plug-in via the built-in Plugin Manager, available via *Windo
 
 The marks will be stacked onto all letters in the Edit tab, provided they have respective anchors.
 
-You can also do the opposite: have _base letters_ shown while editing _marks._ To toggle this, right-click in Edit view and choose _Preview base letters in marks._ Alternatively, paste the following line in _Window > Macro Window,_ and press _Run:_
+You can also do the opposite: have _base letters_ shown while editing _marks._ To toggle this, right-click in Edit view and choose _Preview Base Letters in Marks_ (shown in glyphs of category _Mark_). Alternatively, paste the following line in _Window > Macro Window,_ and press _Run:_
 
 ```python
 Glyphs.defaults["com.mekkablue.ShowMarkPreview.previewBaseInMarks"] = True
